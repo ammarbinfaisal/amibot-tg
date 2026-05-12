@@ -2,6 +2,7 @@ package api
 
 import (
 	"amibot-tg/server/utils"
+	"os"
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -32,5 +33,9 @@ func (s *Server) setupRoutes() {
 }
 
 func (s *Server) Start() error {
-	return s.router.Run("0.0.0.0:3333")
+	port := os.Getenv("WEAROS_PORT")
+	if port == "" {
+		port = "3334"
+	}
+	return s.router.Run("0.0.0.0:" + port)
 }

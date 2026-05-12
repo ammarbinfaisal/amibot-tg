@@ -9,6 +9,7 @@ COPY --from=builder /app/main .
 COPY pyproject.toml poetry.lock /app/
 RUN pip install poetry
 RUN poetry config virtualenvs.create false && poetry install --only main --no-root
+RUN pip install tornado
 COPY . /app
-EXPOSE 3333
+EXPOSE 3333 3334
 CMD ["sh", "-c", "poetry run python main.py & ./main"]

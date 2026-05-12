@@ -6,7 +6,15 @@ from telegram.ext import (
     MessageHandler,
     filters,
 )
-from util.env import TOKEN, DEV_MODE, TEST_TOKEN
+from util.env import (
+    TOKEN,
+    DEV_MODE,
+    TEST_TOKEN,
+    PORT,
+    WEBHOOK_PATH,
+    WEBHOOK_SECRET_TOKEN,
+    WEBHOOK_URL,
+)
 from util.logger import AmibotLogger
 from controllers.telegram_handlers import *
 from controllers.db import get_profile_via_token
@@ -63,8 +71,18 @@ def main():
     # Query Handler
     app.add_handler(CallbackQueryHandler(button_query_handler))
 
-    logger.info("Starting bot polling...")
-    app.run_polling()
+    if WEBHOOK_URL:
+        logger.info("Starting bot webhook...")
+        app.run_webhook(
+            listen="0.0.0.0",
+            port=PORT,
+            url_path=WEBHOOK_PATH,
+            webhook_url=f"{WEBHOOK_URL.rstrip('/')}/{WEBHOOK_PATH}",
+            secret_token=WEBHOOK_SECRET_TOKEN or None,
+        )
+    else:
+        logger.info("Starting bot polling...")
+        app.run_polling()
 
 
 if __name__ == "__main__":
